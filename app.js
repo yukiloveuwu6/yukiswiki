@@ -90,17 +90,14 @@ function categoryIndex() {
   return [...map.values()].sort((first, second) => first.name.localeCompare(second.name, 'es'));
 }
 
-function drawSidebar(outline = [], draftLinks = null) {
+function drawSidebar(draftLinks = null) {
   const tools = el('nav', { class: 'side-nav', 'aria-label': 'Community' },
     el('a', { href: pageUrl('herramientas') }, 'Converters and calculators'),
     el('a', { href: pageUrl('editor') }, 'Create a page'),
     el('a', { href: pageUrl('apariencia') }, 'Wiki appearance'),
     externalLink('GitHub history', repoUrl('commits')));
   sidebar.replaceChildren(el('div', { class: 'side-block' }, el('h2', {}, 'Community'), tools));
-  if (outline.length) {
-    sidebar.prepend(el('nav', { class: 'side-block side-outline', 'aria-label': 'Table of contents' },
-      el('h2', {}, 'Contents'), outlineList(outline)));
-  } else if (draftLinks) {
+  if (draftLinks) {
     sidebar.prepend(el('div', { class: 'side-block' }, el('h2', {}, 'Local drafts'), draftLinks));
   } else {
     const entries = categoryIndex().slice(0, 7);
@@ -196,25 +193,32 @@ async function articlePage(slug) {
   const slugs = new Set(catalog.map(entry => entry.slug));
   slugs.add(article.slug);
   const { body, outline } = renderArticle(article, slugs);
-  drawSidebar(outline);
+  main.parentElement.classList.add('reading-layout');
+  document.querySelector('#reader-title').textContent = article.title;
+  document.querySelector('#reader-community').hidden = false;
+  const readerEdit = document.querySelector('#reader-edit');
+  readerEdit.href = pageUrl('editor', { articulo: slug });
+  readerEdit.textContent = 'Edit page';
+  document.querySelector('.reader-location').href = articleUrl(slug);
   const info = [];
   if (article.updated) {
     const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'America/Argentina/Buenos_Aires' });
     info.push(el('time', { datetime: article.updated }, 'Updated ' + date.format(new Date(article.updated))));
   }
   const wrapper = el('article', { class: 'wiki-article' },
-    el('a', { class: 'back-link', href: pageUrl(article.kind === 'calculo' ? 'calculos' : 'inicio') },
-      article.kind === 'calculo' ? '← Calculations' : '← Main Page'),
     el('header', { class: 'article-heading' },
       el('div', { class: 'article-title-row' }, el('h1', {}, article.title), el('div', { class: 'article-actions' },
-        el('a', { class: 'button small', href: pageUrl('editor', { articulo: slug }) }, 'Edit'),
+        el('a', { class: 'button primary small', href: pageUrl('editor', { articulo: slug }) }, 'Edit'),
         externalLink('History', repoUrl('commits', 'entries/' + slug + '.json'), 'button quiet small'))),
-      article.summary ? el('p', { class: 'lede' }, article.summary) : null,
-      el('div', { class: 'article-meta' }, info)),
-    outline.length ? el('details', { class: 'article-outline' }, el('summary', {}, 'Contents'), outlineList(outline)) : null,
-    body,
-    article.categories.length ? el('section', { class: 'article-categories', id: 'categorias' },
-      el('h2', {}, 'Categories'), categoryTags(article.categories)) : null);
+      el('div', { class: 'article-byline' },
+        article.categories.length ? el('details', { class: 'article-category-menu', id: 'categorias' },
+          el('summary', {}, quantity(article.categories.length, 'category', 'categories')),
+          categoryTags(article.categories)) : null,
+        outline.length ? el('details', { class: 'article-outline' },
+          el('summary', {}, 'Contents'), outlineList(outline)) : null,
+        el('div', { class: 'article-meta' }, info)),
+      article.summary ? el('p', { class: 'lede' }, article.summary) : null),
+    body);
   const admin = el('details', { class: 'article-admin' }, el('summary', {}, 'Page management'),
     el('div', { class: 'button-row' }, action('Export', () => downloadText(slug + '.json', encodeArticle(article)), 'button quiet small'),
       action('Delete page', () => deleteDialog(article), 'button danger quiet small')));
@@ -232,7 +236,7 @@ async function editorPage() {
       routeTitle('Page unavailable');
       main.replaceChildren(surface('Page unavailable', 'The page may have been deleted.'),
         el('a', { href: pageUrl('editor'), class: 'button' }, 'Start a new draft'));
-      drawSidebar([], await draftList());
+      drawSidebar(await draftList());
       return;
     }
   }
@@ -241,7 +245,7 @@ async function editorPage() {
   routeTitle(article ? 'Editing ' + article.title : 'Editor');
   const editor = await articleEditor({ article, draftId, catalog });
   const links = await draftList();
-  drawSidebar([], links);
+  drawSidebar(links);
   main.replaceChildren(surface(article ? 'Edit page' : 'Create a page',
     'Drafts are saved in this browser. GitHub checks write permissions when you publish.'),
     el('details', { class: 'mobile-drafts editor-panel' }, el('summary', {}, 'Local drafts'), links.cloneNode(true)),

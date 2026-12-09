@@ -16,12 +16,18 @@
   <a class="skip" href="#contenido">Skip to content</a>
   <nav class="wiki-rail" aria-label="Wiki shortcuts">
     <a class="rail-brand" href="./" aria-label="Yuki’s Wiki home">Y</a>
-    <button class="rail-item" type="button" id="open-search" aria-haspopup="dialog" aria-label="Search this wiki" title="Search this wiki (/)">
-      <span class="search-icon" aria-hidden="true"></span><span>Search</span>
-    </button>
+    <a class="rail-item" href="./"><span aria-hidden="true" class="rail-glyph">⌂</span><span>Home</span></a>
     <a class="rail-item" href="?view=calculations"><span aria-hidden="true" class="rail-glyph">∑</span><span>Calcs</span></a>
-    <a class="rail-item" href="?view=editor"><span aria-hidden="true" class="rail-glyph">✎</span><span>Create</span></a>
+    <a class="rail-item" href="?view=tools"><span aria-hidden="true" class="rail-glyph">↔</span><span>Tools</span></a>
+    <a class="rail-item rail-settings" href="?view=appearance"><span aria-hidden="true" class="rail-glyph">⚙</span><span>Theme</span></a>
   </nav>
+  <header class="reader-bar">
+    <a class="reader-location" href="./"><span id="reader-title">Yuki's Wiki</span><span id="reader-community" hidden>Yuki's Wiki</span></a>
+    <button class="reader-search" type="button" id="open-search" aria-haspopup="dialog" aria-label="Search this wiki">
+      <span class="search-icon" aria-hidden="true"></span><span>Search this wiki</span><kbd aria-hidden="true">/</kbd>
+    </button>
+    <a class="reader-edit" id="reader-edit" href="?view=editor">Create page</a>
+  </header>
   <div class="site-frame">
     <header class="community">
       <div class="community-inner">

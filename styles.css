@@ -524,3 +524,151 @@ dialog::backdrop { background: #07050baf; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Reader chrome and article layout */
+body { --reader-bar: 46px; }
+.reader-bar {
+  position: sticky;
+  top: 0;
+  margin-left: var(--rail);
+  z-index: 3;
+  min-height: var(--reader-bar);
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(120px, 345px) minmax(100px, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  padding: 5px clamp(9px, 2vw, 28px);
+  background: #203044;
+  border-bottom: 1px solid #414e63;
+}
+.reader-location {
+  display: grid;
+  min-width: 0;
+  line-height: 1.13;
+  color: #f3f8ff;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: .87rem;
+}
+.reader-location span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#reader-community { color: #c4d6e8; font-size: .67rem; font-weight: 500; }
+.reader-search {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  min-height: 32px;
+  gap: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #101b2a;
+  border: 1px solid #597088;
+  color: #e6f5f7;
+  text-align: left;
+  font-size: .85rem;
+}
+.reader-search:hover { border-color: var(--link); }
+.reader-search .search-icon { width: 12px; height: 12px; margin-bottom: 3px; }
+.reader-search span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reader-search kbd {
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid #516479;
+  color: #c6d9e9;
+  font-size: .7rem;
+}
+.reader-edit {
+  justify-self: end;
+  padding: .25rem .6rem;
+  border: 1px solid #638d92;
+  border-radius: 5px;
+  color: #d9fff4;
+  text-decoration: none;
+  font-size: .8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.reader-edit:hover { background: #365460; }
+.rail-settings { margin-top: auto; }
+.community { margin-top: 13px; }
+.community-top { padding-block: 14px 7px; }
+.community-mark { width: 47px; height: 47px; font-size: 1.5rem; }
+.community-title { font-size: clamp(1.22rem, 2.8vw, 1.78rem); }
+.main-nav a { padding-block: .4rem .48rem; }
+.page-shell.reading-layout { display: block; }
+.reading-layout .sidebar { display: none; }
+.reading-layout main { padding: clamp(15px, 2.7vw, 35px); }
+.article-heading { padding-bottom: .8rem; }
+.article-heading .lede { margin-top: .68rem; }
+.article-title-row { align-items: center; }
+.article-title-row h1 { font-size: clamp(1.65rem, 3.3vw, 2.5rem); }
+.article-actions { flex-wrap: nowrap; }
+.article-byline { display: flex; gap: .45rem .95rem; flex-wrap: wrap; align-items: start; margin-top: .5rem; }
+.article-byline .article-meta { margin-top: 0; font-size: .78rem; line-height: 1.6; }
+.article-byline details {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font-size: .78rem;
+  line-height: 1.6;
+  color: var(--link);
+}
+.article-byline summary { font-weight: 700; }
+.article-byline .outline-list, .article-byline .category-tags {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: min(65vw, 260px);
+  max-height: 40vh;
+  overflow: auto;
+  padding: .45rem .55rem;
+  margin-top: 0;
+  background: var(--document);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.article-byline .category-tags .tag { max-width: 100%; overflow-wrap: anywhere; }
+.wiki-article .article-body { margin-top: 1rem; }
+.wiki-article .infobox { width: min(34%, 316px); }
+:root { scroll-padding-top: 64px; }
+
+@media (max-width: 590px) {
+  body { --rail: 40px; --reader-bar: 41px; }
+  .wiki-rail {
+    inset: 0 auto 0 0;
+    height: auto;
+    width: var(--rail);
+    padding: 7px 0;
+    flex-direction: column;
+    gap: 8px;
+    border-bottom: 0;
+    border-right: 1px solid #343a56;
+  }
+  .rail-brand { margin: 0 0 5px; }
+  .rail-item { min-width: 0; width: calc(var(--rail) - 4px); font-size: .57rem; }
+  .rail-settings { margin-top: auto; }
+  .site-frame { margin: 0 4px 0 var(--rail); }
+  .reader-bar { grid-template-columns: minmax(0, 1fr) minmax(85px, 1.55fr) auto; gap: 6px; padding-inline: 7px; }
+  .reader-location { font-size: .72rem; }
+  .reader-edit { font-size: .69rem; padding-inline: .35rem; }
+  .reader-search { padding: 3px 6px; gap: 5px; font-size: .73rem; min-height: 28px; }
+  .reader-search kbd { display: none; }
+  .community { margin-top: 4px; }
+  .community-top { padding-block: 10px 4px; }
+  .community-mark { width: 36px; height: 36px; font-size: 1.16rem; }
+  .community-name p { font-size: .68rem; }
+  .main-nav { gap: 12px; }
+  .main-nav a { font-size: .73rem; }
+  .wiki-article .infobox { width: min(43%, 180px); float: right; margin: .08rem 0 .6rem .65rem; }
+  .infobox dl div { display: block; }
+  .infobox dt { margin-bottom: .15rem; }
+}
