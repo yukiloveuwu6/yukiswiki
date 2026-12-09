@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101019">
+  <meta name="description" content="Yuki’s Wiki, archivo independiente de cálculos de powerscaling.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'">
+  <title>Yuki's Wiki</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="katex.min.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">Y</span><span>Yuki's Wiki</span></a>
+      <button class="quick-search" type="button" id="open-search" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span>Buscar en la wiki</span><kbd aria-hidden="true">/</kbd></button>
+      <a class="top-editor" href="?vista=editor"><span aria-hidden="true">✎</span><span>Editor</span></a>
+    </div>
+  </header>
+  <div class="community">
+    <div class="community-art" aria-hidden="true"></div>
+    <div class="community-inner">
+      <div class="community-name">
+        <a class="community-mark" href="./" aria-label="Inicio de Yuki's Wiki"><span aria-hidden="true">Y</span></a>
+        <div><div class="community-title">Yuki's Wiki</div><p>Archivo de powerscaling</p></div>
+      </div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a data-nav="inicio" href="./">Inicio</a>
+        <a data-nav="calculos" href="?vista=calculos">Cálculos</a>
+        <a data-nav="categorias" href="?vista=categorias">Categorías</a>
+        <a data-nav="herramientas" href="?vista=herramientas">Herramientas</a>
+      </nav>
+    </div>
+  </div>
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Navegación de la wiki" id="sidebar"></aside>
+    <main id="contenido" tabindex="-1"><p class="loading" role="status">Cargando la wiki…</p></main>
+  </div>
+  <footer class="footer"><span>Yuki's Wiki</span><a href="https://github.com/yukiloveuwu6/yukiswiki">Repositorio y código</a></footer>
+  <noscript><p class="notice">Activá JavaScript para leer y editar la wiki.</p></noscript>
+  <dialog id="search-dialog" class="search-dialog">
+    <div class="dialog-head"><h2>Buscar en la wiki</h2><button type="button" class="icon-button" data-close aria-label="Cerrar la búsqueda">×</button></div>
+    <label class="sr-only" for="search-input">Buscar por título, contenido o categoría</label>
+    <input id="search-input" type="search" placeholder="Título, contenido o categoría" autocomplete="off" autofocus>
+    <div id="search-results" class="search-results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>
