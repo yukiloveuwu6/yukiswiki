@@ -15,7 +15,7 @@ for (const file of files) {
   if (!file.isFile() || !file.name.endsWith('.json')) continue;
   try {
     const article = normalizeArticle(JSON.parse(await readFile(new URL(file.name, articlesDir), 'utf8')));
-    if (file.name !== article.slug + '.json') throw new Error('El nombre debe coincidir con la URL del artículo.');
+    if (file.name !== article.slug + '.json') throw new Error('The file name must match the page URL.');
     entries.push({ article, source: encodeArticle(article) });
   } catch (error) {
     throw new Error('entries/' + file.name + ': ' + error.message, { cause: error });
@@ -36,4 +36,4 @@ await Promise.all([
   writeFile(new URL('catalog.json', output), JSON.stringify(catalog)),
   ...entries.map(({ article, source }) => writeFile(new URL('entries/' + article.slug + '.json', output), source)),
 ]);
-console.log('Wiki compilada con ' + entries.length + ' páginas.');
+console.log('Built wiki with ' + entries.length + ' pages.');

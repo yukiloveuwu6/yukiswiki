@@ -123,11 +123,11 @@ function formulaNode(tex, block, visual, source) {
   const tag = block ? 'div' : 'span';
   const node = el(tag, { class: block ? 'math-display' : 'math-inline' });
   try {
-    if (!globalThis.katex) throw new Error('KaTeX no cargó');
+    if (!globalThis.katex) throw new Error('KaTeX did not load');
     globalThis.katex.render(tex, node, { output: 'mathml', displayMode: block, trust: false, maxExpand: 300, maxSize: 12 });
   } catch {
     node.classList.add('math-error');
-    node.title = 'No se pudo interpretar esta fórmula.';
+    node.title = 'Could not parse this formula.';
     node.append(el('code', {}, tex));
   }
   return visual ? atom(tag, node, source, block ? 'wiki-atom math-block' : 'wiki-atom') : node;
@@ -135,21 +135,21 @@ function formulaNode(tex, block, visual, source) {
 
 export function imageFigure(image, caption = image.caption, interactive = true) {
   const src = safeImage(image.src);
-  if (!src) return el('span', { class: 'muted' }, 'Imagen no disponible');
+  if (!src) return el('span', { class: 'muted' }, 'Image unavailable');
   const img = el('img', { src, alt: image.alt || caption || '', loading: 'lazy', decoding: 'async' });
   const figure = el('figure', {});
   if (interactive) {
     const link = action('', () => {
       const dialog = el('dialog', { class: 'lightbox' });
       const close = action('×', () => dialog.close(), 'icon-button');
-      close.setAttribute('aria-label', 'Cerrar imagen');
+      close.setAttribute('aria-label', 'Close image');
       dialog.append(close, el('img', { src, alt: img.alt }));
       if (caption) dialog.append(el('p', {}, caption));
       dialog.addEventListener('close', () => dialog.remove(), { once: true });
       document.body.append(dialog);
       dialog.showModal();
     }, 'image-button');
-    link.setAttribute('aria-label', 'Ampliar imagen' + (img.alt ? ' — ' + img.alt : ''));
+    link.setAttribute('aria-label', 'Enlarge image' + (img.alt ? ' — ' + img.alt : ''));
     link.append(img);
     figure.append(link);
   } else {
@@ -162,9 +162,9 @@ export function imageFigure(image, caption = image.caption, interactive = true) 
 function inlineImage(target, label, context, source) {
   const image = context.images.find(entry => entry.id === target);
   if (context.visual) {
-    return atom('span', el('span', {}, 'Imagen: ' + (label || image?.caption || target)), source);
+    return atom('span', el('span', {}, 'Image: ' + (label || image?.caption || target)), source);
   }
-  if (!image) return el('span', { class: 'muted' }, 'Imagen no disponible: ' + target);
+  if (!image) return el('span', { class: 'muted' }, 'Image unavailable: ' + target);
   return el('span', { class: 'embedded-image' },
     el('img', { src: safeImage(image.src), alt: image.alt || label || '', loading: 'lazy' }),
     label ? el('small', {}, label) : null);
@@ -175,7 +175,7 @@ function reference(source, text, context) {
   if (context.visual) return atom('sup', el('span', {}, '[' + index + ']'), source);
   const anchor = el('a', {
     href: '#' + context.prefix + 'ref-' + index,
-    'aria-label': 'Ir a referencia ' + index,
+    'aria-label': 'Go to reference ' + index,
   }, '[' + index + ']');
   return el('sup', { id: context.prefix + 'cite-' + index, class: 'citation' }, anchor);
 }
@@ -228,13 +228,13 @@ function referenceList(context) {
     const number = index + 1;
     const backlink = el('a', {
       class: 'citation-back', href: '#' + context.prefix + 'cite-' + number,
-      'aria-label': 'Volver a la cita ' + number,
+      'aria-label': 'Back to citation ' + number,
     }, '↑');
     return el('li', { id: context.prefix + 'ref-' + number }, backlink, ' ',
       inline(text, { ...context, inReference: true }));
   });
   return el('section', { class: 'references', id: context.prefix + 'referencias' },
-    el('h2', {}, 'Referencias'), el('ol', {}, items));
+    el('h2', {}, 'References'), el('ol', {}, items));
 }
 
 export function renderWiki(source, options = {}) {
@@ -266,7 +266,7 @@ export function renderWiki(source, options = {}) {
           row.map(cell => el(cell.head ? 'th' : 'td', {}, inline(cell.text, context)))))));
       root.append(el('div', { class: 'table-scroll' }, table));
     } else if (block.kind === 'references') {
-      if (context.visual) root.append(atom('div', el('span', {}, 'Referencias'), '<references />'));
+      if (context.visual) root.append(atom('div', el('span', {}, 'References'), '<references />'));
       else if (!referenceMarker) {
         referenceMarker = el('div', { hidden: '' });
         root.append(referenceMarker);
@@ -281,7 +281,7 @@ export function renderWiki(source, options = {}) {
       if (section) referenceMarker.replaceWith(section);
       else referenceMarker.remove();
     } else if (section) root.append(section);
-    if (section) outline.push({ title: 'Referencias', id: section.id, depth: 2 });
+    if (section) outline.push({ title: 'References', id: section.id, depth: 2 });
   }
   return { root, outline };
 }
@@ -330,8 +330,8 @@ export function renderArticle(article, slugs, { preview = false } = {}) {
   const box = article.infobox;
   const photo = article.images.find(image => image.id === box.image);
   if (box.title || box.rows.length || photo) {
-    const info = el('aside', { class: 'infobox', 'aria-label': 'Ficha' });
-    info.append(el('h2', {}, box.title || 'Ficha'));
+    const info = el('aside', { class: 'infobox', 'aria-label': 'Infobox' });
+    info.append(el('h2', {}, box.title || 'Infobox'));
     if (photo) info.append(imageFigure(photo, photo.caption, !preview));
     if (box.rows.length) {
       info.append(el('dl', {}, box.rows.map(row => el('div', {},
@@ -344,9 +344,9 @@ export function renderArticle(article, slugs, { preview = false } = {}) {
   body.append(rendered.root);
   if (article.images.length) {
     const galleryId = prefix + 'galeria';
-    rendered.outline.push({ title: 'Galería', id: galleryId, depth: 2 });
+    rendered.outline.push({ title: 'Gallery', id: galleryId, depth: 2 });
     body.append(el('section', { class: 'gallery-section', id: galleryId },
-      el('h2', {}, 'Galería'),
+      el('h2', {}, 'Gallery'),
       el('div', { class: 'gallery' }, article.images.map(image => imageFigure(image, image.caption, !preview)))));
   }
   return { body, outline: rendered.outline };

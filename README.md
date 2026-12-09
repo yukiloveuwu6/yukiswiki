@@ -1,7 +1,7 @@
 # Yuki's Wiki
 
-Archivo independiente de cálculos de powerscaling. El sitio público se construye en GitHub Actions y se sirve con GitHub Pages.
+An independent powerscaling wiki. GitHub Actions builds the public site and GitHub Pages serves it.
 
-El editor visual y su modo de código wiki están en el sitio. Los borradores e imágenes aún no publicados se guardan en el navegador. Para publicar, el editor prepara un archivo JSON y abre GitHub, donde la cuenta propietaria confirma el commit. Los artículos publicados se versionan individualmente en entries. La apariencia se publica mediante config.json.
+The site's visual editor and wikitext editor save unpublished drafts and images in the browser. Publishing prepares a JSON file and opens GitHub, where the repository owner confirms the commit. Each published page has its own history under entries. The global theme is stored in config.json.
 
-Comprobación local del sitio: npm run build, con Node.js 22 o posterior. El resultado está en dist. No hay dependencias de instalación para el build. El renderizador matemático KaTeX se distribuye bajo la licencia de KaTeX-LICENSE.txt.
+Run npm run build with Node.js 22 or later to generate dist for a local check. The build requires no dependency installation. KaTeX is distributed under KaTeX-LICENSE.txt.

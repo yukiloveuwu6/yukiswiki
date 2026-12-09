@@ -24,7 +24,7 @@ async function storage(mode, callback) {
     const request = callback(tx.objectStore('drafts'));
     tx.oncomplete = () => resolve(request.result);
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error('El guardado se interrumpió.'));
+    tx.onabort = () => reject(tx.error || new Error('The save was interrupted.'));
   });
 }
 
@@ -37,12 +37,12 @@ export const drafts = {
 
 export async function imageFromFile(file, maxSide = 1800) {
   if (!/^image\/(png|jpeg|webp|gif|avif)$/i.test(file.type)) {
-    throw new Error('Elegí una imagen PNG, JPG, WebP, GIF o AVIF.');
+    throw new Error('Choose a PNG, JPG, WebP, GIF, or AVIF image.');
   }
-  if (file.size > 20_000_000) throw new Error('La imagen original debe pesar menos de 20 MB.');
+  if (file.size > 20_000_000) throw new Error('The original image must be smaller than 20 MB.');
   // Re-encode to constrain size and keep script, file metadata and remote URLs out of articles.
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error('No se pudo leer la imagen.');
+    throw new Error('The image could not be read.');
   });
   const canvas = document.createElement('canvas');
   try {
@@ -50,13 +50,13 @@ export async function imageFromFile(file, maxSide = 1800) {
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Tu navegador no pudo preparar la imagen.');
+    if (!context) throw new Error('Your browser could not prepare the image.');
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     for (const quality of [0.86, 0.68, 0.48]) {
       const image = canvas.toDataURL('image/webp', quality);
       if (image.length <= LIMITS.imageBytes * 4 / 3) return image;
     }
-    throw new Error('La imagen supera el límite después de comprimirla.');
+    throw new Error('The compressed image exceeds the size limit.');
   } finally {
     bitmap.close();
   }
@@ -74,7 +74,7 @@ export function downloadText(name, text, type = 'application/json;charset=utf-8'
 export function modal(title, content) {
   const dialog = el('dialog', { class: 'workflow-dialog' });
   const close = action('×', () => dialog.close(), 'icon-button');
-  close.setAttribute('aria-label', 'Cerrar');
+  close.setAttribute('aria-label', 'Close');
   const headingId = 'dialog-' + crypto.randomUUID();
   dialog.setAttribute('aria-labelledby', headingId);
   dialog.append(el('div', { class: 'dialog-head' }, el('h2', { id: headingId }, title), close), content);
@@ -91,33 +91,33 @@ export async function latestSource(path) {
     cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000),
   });
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error('GitHub no respondió a la comprobación.');
+  if (!response.ok) throw new Error('The GitHub version check failed.');
   return response.json();
 }
 
 export function publishDialog({ filename, folder = '', source, info = '', onPrepare }) {
-  const help = el('p', {}, 'GitHub abrirá la carga de archivos. Adjuntá ', el('code', {}, filename),
-    ' y confirmá el commit en ', el('code', {}, BRANCH), '.');
+  const help = el('p', {}, 'GitHub will open the file uploader. Attach ', el('code', {}, filename),
+    ' and commit it to ', el('code', {}, BRANCH), '.');
   const uploadUrl = repoUrl('upload', folder);
   const status = el('p', { class: 'form-status', role: 'status' });
   const retry = el('div', { class: 'button-row', hidden: '' },
-    action('Volver a descargar', () => downloadText(filename, source), 'button quiet'),
-    externalLink('Abrir la carga en GitHub ↗', uploadUrl, 'button quiet'));
-  const prepare = action('Descargar y abrir GitHub', () => {
+    action('Download again', () => downloadText(filename, source), 'button quiet'),
+    externalLink('Open GitHub uploader', uploadUrl, 'button quiet'));
+  const prepare = action('Download and open GitHub', () => {
     onPrepare?.();
     downloadText(filename, source);
     window.open(uploadUrl, '_blank', 'noopener,noreferrer');
     retry.hidden = false;
-    status.textContent = 'Archivo preparado. La publicación empieza tras confirmar el commit en GitHub.';
+    status.textContent = 'File ready. The wiki updates after you commit it on GitHub.';
   }, 'button primary');
-  modal('Publicar en GitHub', el('div', { class: 'form-stack' },
+  modal('Publish on GitHub', el('div', { class: 'form-stack' },
     help, info ? el('p', { class: 'notice' }, info) : null,
-    el('p', { class: 'muted' }, 'Tu cuenta de GitHub confirma el cambio. GitHub Pages actualizará la wiki después del despliegue.'),
+    el('p', { class: 'muted' }, 'Your GitHub account authorizes the change. GitHub Pages will deploy it automatically.'),
     el('div', { class: 'button-row' }, prepare), retry, status));
 }
 
 export function deleteDialog(article) {
-  modal('Eliminar «' + article.title + '»', el('div', { class: 'form-stack' },
-    el('p', {}, 'Confirmá la eliminación del archivo en GitHub. El artículo saldrá de la wiki después del despliegue y sus versiones seguirán en el historial público.'),
-    externalLink('Revisar eliminación en GitHub ↗', repoUrl('delete', 'entries/' + article.slug + '.json'), 'button danger')));
+  modal('Delete “' + article.title + '”', el('div', { class: 'form-stack' },
+    el('p', {}, 'Confirm the deletion on GitHub. The page will leave the wiki after deployment, and older versions will stay in the public history.'),
+    externalLink('Review deletion on GitHub', repoUrl('delete', 'entries/' + article.slug + '.json'), 'button danger')));
 }
