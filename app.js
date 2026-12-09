@@ -94,7 +94,7 @@ function drawSidebar(outline = [], draftLinks = null) {
     el('a', { href: pageUrl('herramientas') }, 'Conversores y calculadoras'),
     el('a', { href: pageUrl('editor') }, 'Nuevo artículo o cálculo'),
     el('a', { href: pageUrl('apariencia') }, 'Apariencia de la wiki'),
-    externalLink('Historial del sitio ↗', repoUrl('commits')));
+    externalLink('Historial en GitHub', repoUrl('commits')));
   sidebar.replaceChildren(el('div', { class: 'side-block' }, el('h2', {}, 'Accesos'), tools));
   if (outline.length) {
     sidebar.prepend(el('nav', { class: 'side-block side-outline', 'aria-label': 'Tabla de contenidos' },
@@ -149,9 +149,9 @@ function homePage() {
     el('h2', {}, 'Herramientas de cálculo'),
     el('div', { class: 'home-tool-links' },
       el('a', { href: pageUrl('herramientas') + '#conversor' }, el('strong', {}, 'Conversor de unidades'),
-        el('small', {}, 'Energía, velocidad, masa, distancia y tiempo'), el('span', { 'aria-hidden': 'true' }, '↗')),
+        el('small', {}, 'Energía, velocidad, masa, distancia y tiempo'), el('span', { 'aria-hidden': 'true' }, '→')),
       el('a', { href: pageUrl('herramientas') + '#calculadora' }, el('strong', {}, 'Calculadora'),
-        el('small', {}, 'Energía cinética, velocidad media, masa y distancia'), el('span', { 'aria-hidden': 'true' }, '↗'))));
+        el('small', {}, 'Energía cinética, velocidad media, masa y distancia'), el('span', { 'aria-hidden': 'true' }, '→'))));
   main.append(shortcuts);
 }
 

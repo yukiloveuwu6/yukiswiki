@@ -127,7 +127,8 @@ export async function articleEditor({ article, draftId, catalog }) {
   const status = el('p', { class: 'form-status', role: 'status' });
   const problem = el('p', { class: 'form-error', role: 'alert' });
   let stored = await readDraft(key, status);
-  if (stored && article?.updated && stored.preparedUpdated === article.updated) {
+  const deployed = article ?? catalog.find(entry => entry.slug === stored?.data.slug);
+  if (stored && deployed?.updated && stored.preparedUpdated === deployed.updated) {
     try {
       await drafts.remove(key);
       stored = null;
@@ -137,7 +138,7 @@ export async function articleEditor({ article, draftId, catalog }) {
   }
   const current = stored?.data ?? article ?? empty;
   const slugs = new Set(catalog.map(entry => entry.slug));
-  let expectedUpdated = stored?.expectedUpdated ?? article?.updated ?? '';
+  const expectedUpdated = stored?.expectedUpdated ?? article?.updated ?? '';
   let preparedUpdated = stored?.preparedUpdated ?? '';
   let slugEdited = Boolean(current.slug);
   let images = structuredClone(current.images);
@@ -487,12 +488,17 @@ export async function articleEditor({ article, draftId, catalog }) {
       } catch {
         info = 'No se pudo comprobar la versión más reciente. Revisá el archivo actual en GitHub antes de confirmar.';
       }
-      if (remote !== undefined && (!article && remote || article && (!remote || (remote.updated ?? '') !== expectedUpdated))) {
+      const changedOnGitHub = article ? !remote || (remote.updated ?? '') !== expectedUpdated : Boolean(remote);
+      if (remote !== undefined && changedOnGitHub) {
         throw new Error('La versión de GitHub cambió. Conservá tu copia y revisá el artículo antes de sobrescribirlo.');
       }
       status.textContent = '';
       publishDialog({ filename: file, folder: 'entries', source: content, info, onPrepare: () => {
-        if (capture().body === data.body || capture().body.trim() === data.body) preparedUpdated = data.updated;
+        try {
+          if (encodeArticle({ ...capture(), updated: data.updated }) === content) preparedUpdated = data.updated;
+        } catch {
+          // Preserve further changes if the editor changed while the version check was in progress.
+        }
         void tracker.save();
       } });
     } catch (issue) {
@@ -537,11 +543,10 @@ export async function articleEditor({ article, draftId, catalog }) {
       article ? action('Eliminar artículo', () => deleteDialog(article), 'button danger quiet') : null),
   );
 
-  if (article) {
-    form.prepend(el('div', { class: 'editor-links' },
-      el('a', { href: articleUrl(article.slug) }, 'Ver artículo'),
-      externalLink('Historial en GitHub ↗', repoUrl('commits', 'entries/' + article.slug + '.json'))));
-  }
+  form.prepend(el('div', { class: 'editor-links' },
+    article ? el('a', { href: articleUrl(article.slug) }, 'Ver artículo') : null,
+    article ? externalLink('Historial en GitHub', repoUrl('commits', 'entries/' + article.slug + '.json')) : null,
+    el('a', { href: pageUrl('apariencia') }, 'Apariencia de la wiki')));
   if (stored) {
     status.textContent = article && article.updated !== expectedUpdated
       ? 'Borrador recuperado. Existe una versión publicada más reciente.'

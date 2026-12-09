@@ -75,7 +75,7 @@ function resultBox() {
     node,
     show(value, label) {
       if (!Number.isFinite(value)) throw new Error('El resultado está fuera del rango de la calculadora.');
-      const [mantissa, exponent] = value.toExponential(10).split('e');
+      const [mantissa, exponent] = value.toExponential(8).split('e');
       const formatted = new Intl.NumberFormat('es-AR', { maximumSignificantDigits: 9 }).format(Number(mantissa));
       number.replaceChildren(formatted, ' × 10', el('sup', {}, String(Number(exponent))));
       unit.textContent = label;
